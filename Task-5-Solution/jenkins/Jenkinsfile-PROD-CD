@@ -1,0 +1,59 @@
+pipeline {
+    agent any
+
+    environment {
+        AWS_REGION = 'us-east-1'
+        EKS_CLUSTER = 'realestate-eks'
+        NAMESPACE = 'realestate'
+    }
+
+    stages {
+        stage('Configure EKS Access') {
+            steps {
+                sh '''
+                    aws eks update-kubeconfig \
+                      --region $AWS_REGION \
+                      --name $EKS_CLUSTER
+                '''
+            }
+        }
+
+        stage('Helm Lint') {
+            steps {
+                sh 'helm lint Task-5-Solution/realestate'
+            }
+        }
+
+        stage('Deploy to EKS') {
+            steps {
+                sh '''
+                    helm upgrade --install realestate \
+                      Task-5-Solution/realestate \
+                      --namespace $NAMESPACE \
+                      --wait \
+                      --timeout 5m
+                '''
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                sh '''
+                    kubectl get pods -n $NAMESPACE
+                    kubectl get services -n $NAMESPACE
+                    kubectl get ingress -n $NAMESPACE
+                    helm list -n $NAMESPACE
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Production deployment successful!'
+        }
+        failure {
+            echo 'Production deployment failed!'
+        }
+    }
+}

@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml
+    kompose.image-pull-secret: regcred
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: true-roots-backend
+  name: true-roots-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: true-roots-backend
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml
+        kompose.image-pull-secret: regcred
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: true-roots-backend
+    spec:
+      containers:
+        - env:
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: "CHANGE_ME"
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://db:5432/realestate_db
+            - name: SPRING_DATASOURCE_USERNAME
+              value: team01realestate
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secret
+                  key: JWT_SECRET  
+
+          image: IMAGE_TAG_API
+          name: true-roots-backend
+          ports:
+            - containerPort: 8090
+              protocol: TCP
+      imagePullSecrets:
+        - name: regcred
+      restartPolicy: Always
