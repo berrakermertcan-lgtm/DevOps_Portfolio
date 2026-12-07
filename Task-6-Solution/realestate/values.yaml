@@ -1,0 +1,19 @@
+frontend:
+  replicaCount: 1
+  image: "ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/real-estate-app-repo:frontend-v3"
+  port: 80
+
+backend:
+  replicaCount: 1
+  image: "ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/real-estate-app-repo:backend-v3"
+  port: 8090
+
+database:
+  image: postgres:16
+  name: realestate_db
+  username: team01realestate
+  port: 5432
+
+ingress:
+  enabled: true
+  className: traefik

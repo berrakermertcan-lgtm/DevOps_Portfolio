@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels:
+    io.kompose.service: frontend
+spec:
+  replicas: {{ .Values.frontend.replicaCount }}
+  selector:
+    matchLabels:
+      io.kompose.service: frontend
+  template:
+    metadata:
+      labels:
+        io.kompose.service: frontend
+    spec:
+      imagePullSecrets:
+        - name: ecr-secret
+      containers:
+        - name: frontend
+          image: {{ .Values.frontend.image | quote }}
+          env:
+            - name: AUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: frontend-secret
+                  key: AUTH_SECRET
+            - name: NEXT_PUBLIC_API_URL
+              value: http://true-roots-backend:8090
+            - name: PORT
+              value: "80"
+          ports:
+            - containerPort: 80
+              protocol: TCP
+      restartPolicy: Always
+
